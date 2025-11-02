@@ -1,0 +1,48 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+
+LAYOUT_WITH_LEGEND()
+
+title Component View: Promptyoo-1 - Web Application
+
+Person(user, "User", "A person who wants to optimize their AI prompts.")
+
+System_Ext(deepseekAPI, "DeepSeek API", "External AI service for intelligent prompt optimization.")
+
+ContainerDb(browserStorage, "Browser Local Storage", "Container: Browser Storage API", "Stores user authentication data, prompt history, theme and language preferences.")
+
+Container_Boundary(webApp, "Web Application", "Next.js 14") {
+    Component(uiLayer, "UI Layer", "Component: React/TypeScript", "Renders user interface including sidebar, main content area, modals and menus. Implemented in: Sidebar.tsx, MainContent.tsx, AuthModal.tsx, ProfileMenu.tsx, HistoryList.tsx")
+
+    Component(stateManagement, "State Management", "Component: React Context API", "Manages application state including authentication, theme, language, and history. Implemented in: AuthContext.tsx, ThemeContext.tsx, LanguageContext.tsx, HistoryContext.tsx")
+
+    Component(optimizationController, "Prompt Optimization Controller", "Component: TypeScript/React", "Coordinates prompt optimization requests, handles mode selection and streaming responses. Implemented in: MainContent.tsx handleOptimize function")
+
+    Component(authAPI, "Authentication API", "Component: Next.js API Route", "Handles user registration, login, logout, and profile updates. Planned as: /app/api/auth/route.ts")
+
+    Component(optimizationAPI, "Intelligent Optimization API", "Component: Next.js API Route", "Processes prompts using DeepSeek API for smart optimization with streaming support. Planned as: /app/api/optimize/route.ts")
+
+    Component(fallbackService, "Basic Optimization Service", "Component: TypeScript Service", "Provides template-based prompt optimization as fallback when DeepSeek API is unavailable. Currently implemented in: MainContent.tsx optimizeWithBasicMode function")
+}
+
+Rel(user, uiLayer, "Interacts with", "Browser/HTTPS")
+
+Rel(uiLayer, stateManagement, "Reads and updates state using", "React Hooks")
+Rel(uiLayer, optimizationController, "Triggers optimization via", "Event Handlers")
+
+Rel(stateManagement, browserStorage, "Persists and retrieves data from", "localStorage API")
+Rel(stateManagement, authAPI, "Calls for authentication operations", "JSON/HTTPS")
+
+Rel(optimizationController, optimizationAPI, "Sends prompts to", "JSON/HTTPS")
+Rel(optimizationController, fallbackService, "Falls back to when API fails", "Direct Function Call")
+
+Rel(optimizationAPI, deepseekAPI, "Requests intelligent optimization from", "JSON/HTTPS")
+Rel(optimizationAPI, fallbackService, "Uses as fallback when DeepSeek unavailable", "Direct Function Call")
+
+Rel_Back(optimizationAPI, optimizationController, "Streams optimized prompt to", "Server-Sent Events")
+Rel_Back(fallbackService, optimizationController, "Returns optimized prompt to", "Direct Return")
+Rel_Back(optimizationController, uiLayer, "Updates display with", "React State")
+
+Rel(optimizationController, stateManagement, "Saves optimization result to", "Context API")
+
+@enduml
