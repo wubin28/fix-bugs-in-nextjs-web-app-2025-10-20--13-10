@@ -1,0 +1,21 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
+
+LAYOUT_WITH_LEGEND()
+
+title System Context View: Promptyoo-1
+
+Person(user, "User", "A person who wants to optimize their AI prompts for better interactions with AI systems.")
+
+System(promptyoo1, "Promptyoo-1", "Allows users to input original prompts and receive optimized versions using basic or intelligent optimization modes.")
+
+System_Ext(browserStorage, "Browser Local Storage", "Client-side storage in the web browser for persisting user authentication, prompt history, and preferences.")
+
+System_Ext(deepseekAPI, "DeepSeek API", "Cloud-based AI service for intelligent prompt optimization with fallback to basic mode when unavailable.")
+
+Rel(user, promptyoo1, "Inputs prompts and receives optimized versions using")
+Rel(promptyoo1, browserStorage, "Stores user data, history, and preferences in")
+Rel_Back(promptyoo1, browserStorage, "Retrieves persisted data for")
+Rel(promptyoo1, deepseekAPI, "Sends prompts for intelligent optimization using (with fallback to basic mode)")
+
+@enduml
